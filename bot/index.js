@@ -5,6 +5,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+// WhatsApp pairing API
+app.post("/api/pair", require("../api/pair"));
 
 // Serve the PARADISE BOT website
 app.use(express.static(path.join(__dirname, "../public")));
