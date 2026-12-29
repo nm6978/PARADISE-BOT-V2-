@@ -1,11 +1,9 @@
 
-const { connectDatabase } = require("../bot/mongo");
-const { requireAuth } = require("../bot/auth");
-const {
-  createPairingRequest
-} = require("../bot/pairingManager");
+const { createSession } = require("../bot/sessionManager");
 
-module.exports = async (req, res) => {
+const requests = new Map();
+
+module.exports = async function pair(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({
       success: false,
@@ -13,43 +11,57 @@ module.exports = async (req, res) => {
     });
   }
 
-  const connected = await connectDatabase();
+  // Only authenticated users may pair their own accounts.
+  const userId = req.user?.id || req.user?._id?.toString();
 
-  if (!connected) {
-    return res.status(503).json({
+  if (!userId) {
+    return res.status(401).json({
       success: false,
-      message: "Database unavailable."
+      message: "Please log in before pairing your WhatsApp."
     });
   }
 
-  requireAuth(req, res, () => {
-    try {
-      const { number } = req.body || {};
+  const phoneNumber = String(req.body?.number || "")
+    .replace(/\D/g, "");
 
-      if (!number || !/^\d{10,15}$/.test(number)) {
-        return res.status(400).json({
-          success: false,
-          message: "Enter a valid WhatsApp number."
-        });
-      }
+  if (!/^\d{10,15}$/.test(phoneNumber)) {
+    return res.status(400).json({
+      success: false,
+      message: "Enter a valid number with country code."
+    });
+  }
 
-      const request = createPairingRequest(
-        req.user.userId,
-        number
-      );
+  const previous = requests.get(userId);
 
-      return res.status(200).json({
-        success: true,
-        message: "Pairing request created.",
-        requestId: request.requestId,
-        status: request.status
-      });
+  if (previous && Date.now() - previous > 60000) {
+    requests.delete(userId);
+  } else if (previous) {
+    return res.status(429).json({
+      success: false,
+      message: "Please wait before requesting another code."
+    });
+  }
 
-    } catch (error) {
-      return res.status(429).json({
-        success: false,
-        message: error.message
-      });
-    }
-  });
+  requests.set(userId, Date.now());
+
+  try {
+    const result = await createSession(userId, phoneNumber);
+
+    return res.status(200).json({
+      success: true,
+      message: "WhatsApp pairing code generated.",
+      pairingCode: result.pairingCode,
+      phoneNumber: result.phoneNumber,
+      status: result.status
+    });
+
+  } catch (error) {
+    requests.delete(userId);
+
+    return res.status(400).json({
+      success: false,
+      message: error.message || "Pairing failed."
+    });
+  }
 };
+
