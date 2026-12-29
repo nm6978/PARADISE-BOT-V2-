@@ -3,11 +3,14 @@
   "name": "paradise-bot-v2",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+  "node": ">=20.0.0"
+},
   "scripts": {
     "start": "node bot/index.js"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "latest",
+    ""@whiskeysockets/baileys": "7.3.1",
     "express": "latest",
     "pino": "latest",
     "qrcode": "latest",
