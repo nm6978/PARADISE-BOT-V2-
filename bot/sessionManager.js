@@ -173,6 +173,13 @@ async function createSession(userId, phoneNumber) {
   sessions.set(userId, session);
 
   socket.ev.on("creds.update", auth.saveCreds);
+  const { handleMessage } = require("./messageHandler");
+
+socket.ev.on("messages.upsert", async ({ messages }) => {
+  for (const message of messages) {
+    await handleMessage(socket, message);
+  }
+});
 
   socket.ev.on("connection.update", (update) => {
     if (update.connection === "open") {
