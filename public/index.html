@@ -1,1 +1,216 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PARADISE BOT | SNR DRILL</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #020817;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 25px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: #071629;
+      border: 1px solid #087bff;
+      border-radius: 22px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 0 30px #006aff35;
+    }
+
+    .robot {
+      width: 145px;
+      height: 145px;
+      object-fit: contain;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 15px #008cff);
+    }
+
+    h1 {
+      color: #21aaff;
+      font-size: 29px;
+      letter-spacing: 2px;
+      margin-bottom: 7px;
+    }
+
+    .owner {
+      color: #91b9d9;
+      font-size: 12px;
+      letter-spacing: 3px;
+      margin-bottom: 28px;
+    }
+
+    h2 {
+      font-size: 19px;
+      margin-bottom: 10px;
+    }
+
+    .description {
+      color: #9bb2ca;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 16px;
+      border: 1px solid #087bff;
+      border-radius: 10px;
+      background: #020b19;
+      color: white;
+      outline: none;
+      font-size: 16px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      background: #087bff;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+    }
+
+    #result {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #020b19;
+      color: #8bcaff;
+      overflow-wrap: anywhere;
+      line-height: 1.6;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    footer {
+      color: #6887a5;
+      font-size: 11px;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <img
+      src="/paradise-bot-mascot.png"
+      alt="PARADISE BOT Robot"
+      class="robot"
+    >
+
+    <h1>PARADISE BOT</h1>
+    <p class="owner">POWERED BY SNR DRILL</p>
+
+    <h2>Connect Your WhatsApp</h2>
+
+    <p class="description">
+      Enter your WhatsApp number with country code
+      to request your personal pairing code.
+    </p>
+
+    <input
+      type="tel"
+      id="number"
+      placeholder="233XXXXXXXXX"
+      autocomplete="tel"
+    >
+
+    <button id="pairButton" onclick="pairWhatsApp()">
+      GET PAIRING CODE
+    </button>
+
+    <div id="result" class="hidden"></div>
+
+    <footer>
+      PARADISE BOT V2.0<br>
+      Created by SNR DRILL
+    </footer>
+
+  </main>
+
+  <script>
+    async function pairWhatsApp() {
+      const number = document
+        .getElementById("number")
+        .value.replace(/\D/g, "");
+
+      const button = document.getElementById("pairButton");
+      const result = document.getElementById("result");
+
+      if (!/^\d{10,15}$/.test(number)) {
+        result.classList.remove("hidden");
+        result.textContent = "Enter a valid WhatsApp number with country code.";
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "GENERATING CODE...";
+
+      result.classList.remove("hidden");
+      result.textContent = "Please wait while we connect...";
+
+      try {
+        const response = await fetch("/api/pair", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ number })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Pairing failed.");
+        }
+
+        result.innerHTML = `
+          <strong>YOUR PAIRING CODE</strong><br>
+          <span style="font-size:26px;letter-spacing:4px">
+            ${String(data.pairingCode).replace(/[^A-Za-z0-9-]/g, "")}
+          </span><br>
+          Open WhatsApp → Linked Devices → Link a Device
+          → Link with phone number instead.
+        `;
+
+      } catch (error) {
+        result.textContent = error.message;
+      } finally {
+        button.disabled = false;
+        button.textContent = "GET PAIRING CODE";
+      }
+    }
+  </script>
+
+</body>
+</html>
+
