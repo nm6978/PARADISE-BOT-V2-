@@ -1,0 +1,19 @@
+
+{
+  "name": "paradise-bot-v2",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node bot/index.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "latest",
+    "express": "latest",
+    "pino": "latest",
+    "qrcode": "latest",
+    "mongoose": "latest",
+    "dotenv": "latest",
+    "jsonwebtoken": "latest",
+    "bcryptjs": "latest"
+  }
+}
