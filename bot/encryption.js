@@ -1,25 +1,23 @@
 
 const crypto = require("crypto");
 
-function getEncryptionKey() {
+const algorithm = "aes-256-gcm";
+
+function getKey() {
   const secret = process.env.SESSION_ENCRYPTION_KEY;
 
   if (!secret || !/^[a-fA-F0-9]{64}$/.test(secret)) {
-    throw new Error(
-      "SESSION_ENCRYPTION_KEY must be 64 hexadecimal characters."
-    );
+    throw new Error("Invalid SESSION_ENCRYPTION_KEY.");
   }
 
   return Buffer.from(secret, "hex");
 }
 
 function encrypt(text) {
-  const key = getEncryptionKey();
   const iv = crypto.randomBytes(12);
-
   const cipher = crypto.createCipheriv(
-    "aes-256-gcm",
-    key,
+    algorithm,
+    getKey(),
     iv
   );
 
@@ -30,40 +28,26 @@ function encrypt(text) {
 
   const tag = cipher.getAuthTag();
 
-  return [
-    iv.toString("hex"),
-    tag.toString("hex"),
-    encrypted.toString("hex")
-  ].join(":");
+  return {
+    iv: iv.toString("hex"),
+    tag: tag.toString("hex"),
+    data: encrypted.toString("hex")
+  };
 }
 
-function decrypt(encryptedData) {
-  const key = getEncryptionKey();
-
-  const [ivHex, tagHex, dataHex] =
-    encryptedData.split(":");
-
-  if (!ivHex || !tagHex || !dataHex) {
-    throw new Error("Invalid encrypted data.");
-  }
-
+function decrypt(payload) {
   const decipher = crypto.createDecipheriv(
-    "aes-256-gcm",
-    key,
-    Buffer.from(ivHex, "hex")
+    algorithm,
+    getKey(),
+    Buffer.from(payload.iv, "hex")
   );
 
-  decipher.setAuthTag(Buffer.from(tagHex, "hex"));
+  decipher.setAuthTag(Buffer.from(payload.tag, "hex"));
 
-  const decrypted = Buffer.concat([
-    decipher.update(Buffer.from(dataHex, "hex")),
+  return Buffer.concat([
+    decipher.update(Buffer.from(payload.data, "hex")),
     decipher.final()
-  ]);
-
-  return decrypted.toString("utf8");
+  ]).toString("utf8");
 }
 
-module.exports = {
-  encrypt,
-  decrypt
-};
+module.exports = { encrypt, decrypt };
