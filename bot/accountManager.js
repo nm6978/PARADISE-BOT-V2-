@@ -4,8 +4,8 @@ const bcrypt = require("bcryptjs");
 const { createToken } = require("./auth");
 
 async function register(username, email, password) {
-  username = String(username || "").trim();
   email = String(email || "").trim().toLowerCase();
+username = String(username || email.split("@")[0]).trim();
 
   if (!username || !email || !password) {
     throw new Error("All fields are required.");
