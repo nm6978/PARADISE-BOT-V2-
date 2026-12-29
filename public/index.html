@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PARADISE BOT | SNR DRILL</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top, #06265d, #020617 65%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px 15px;
+}
+
+.container {
+  width: 100%;
+  max-width: 520px;
+  background: rgba(3, 10, 30, .96);
+  border: 2px solid #087bff;
+  border-radius: 25px;
+  padding: 25px 22px;
+  text-align: center;
+  box-shadow: 0 0 35px #006aff55;
+  overflow: hidden;
+}
+
+.mascot {
+  width: 100%;
+  max-width: 280px;
+  height: 220px;
+  object-fit: contain;
+  margin: 0 auto 10px;
+  filter: drop-shadow(0 0 20px #008cff);
+}
+
+h1 {
+  font-size: 35px;
+  font-weight: 900;
+  background: linear-gradient(90deg,#008cff,#fff,#00c8ff);
+  -webkit-background-clip: text;
+  color: transparent;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  color: #b8d5ff;
+  font-size: 12px;
+  letter-spacing: 3px;
+  margin-bottom: 28px;
+}
+
+.status {
+  display: inline-block;
+  border: 2px solid #00cfff;
+  border-radius: 30px;
+  padding: 13px 25px;
+  color: #00ff88;
+  font-weight: bold;
+  margin-bottom: 30px;
+  box-shadow: 0 0 15px #00cfff55;
+}
+
+label {
+  display: block;
+  text-align: left;
+  margin-bottom: 12px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 19px;
+  border: 2px solid #008cff;
+  border-radius: 15px;
+  background: #020617;
+  color: white;
+  outline: none;
+  font-size: 17px;
+  margin-bottom: 20px;
+}
+
+input:focus {
+  box-shadow: 0 0 15px #008cff;
+}
+
+button {
+  width: 100%;
+  padding: 19px 10px;
+  border: 2px solid #00cfff;
+  border-radius: 15px;
+  background: linear-gradient(90deg,#005bea,#00c6fb);
+  color: white;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 0 20px #008cff66;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.notice {
+  color: #b6c8e8;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 23px;
+}
+
+.security {
+  border: 1px solid #0756ad;
+  border-radius: 14px;
+  padding: 17px;
+  margin-top: 22px;
+  color: #c5d8f8;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+footer {
+  margin-top: 25px;
+  color: #00aaff;
+  letter-spacing: 3px;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+#result {
+  margin-top: 18px;
+  color: #00e5ff;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <img
+    src="./paradise-bot-mascot.png"
+    alt="PARADISE BOT futuristic robot mascot"
+    class="mascot"
+  >
+
+  <h1>PARADISE BOT</h1>
+
+  <p class="subtitle">
+    MULTI-USER WHATSAPP BOT PLATFORM
+  </p>
+
+  <div class="status">
+    ● PAIRING PLATFORM
+  </div>
+
+  <label for="number">Your WhatsApp number</label>
+
+  <input
+    type="tel"
+    id="number"
+    placeholder="233XXXXXXXXX"
+    maxlength="15"
+  >
+
+  <button id="pairButton" onclick="startPairing()">
+    GENERATE PAIRING CODE
+  </button>
+
+  <div id="result">
+    Enter your own WhatsApp number to begin.
+  </div>
+
+  <p class="notice">
+    Connect your own WhatsApp account to your
+    personal PARADISE BOT session.
+  </p>
+
+  <div class="security">
+    🔐 Never share your pairing code or WhatsApp
+    session credentials with anyone.
+  </div>
+
+  <footer>
+    POWERED BY SNR DRILL
+  </footer>
+
+</div>
+
+<script>
+async function startPairing() {
+  const number = document
+    .getElementById("number")
+    .value.trim();
+
+  const result = document.getElementById("result");
+  const button = document.getElementById("pairButton");
+
+  if (!/^\d{10,15}$/.test(number)) {
+    result.textContent =
+      "Please enter a valid number with country code.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "PLEASE WAIT...";
+  result.textContent = "Contacting pairing service...";
+
+  try {
+    const response = await fetch("/api/pair", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ number })
+    });
+
+    const data = await response.json();
+
+    result.textContent = data.message ||
+      "Pairing service response received.";
+
+    if (data.code) {
+      result.textContent = "Your pairing code: " + data.code;
+    }
+
+  } catch (error) {
+    result.textContent =
+      "Unable to contact the pairing service.";
+  }
+
+  button.disabled = false;
+  button.textContent = "GENERATE PAIRING CODE";
+}
+</script>
+
+</body>
+</html>
