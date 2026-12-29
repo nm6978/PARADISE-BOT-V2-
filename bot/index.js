@@ -4,7 +4,8 @@ require("dotenv").config();
 const express = require("express");
 const path = require("path");
 
-const { connectDatabase } = require("./mongo");
+// Initialize Firebase
+require("./firebase");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -14,7 +15,6 @@ app.use(express.json({ limit: "10kb" }));
 // Serve PARADISE BOT website
 app.use(express.static(path.join(__dirname, "../public")));
 
-// Register and login are no longer used by the website.
 // Pairing endpoint
 app.post("/api/pair", require("../api/pair"));
 
@@ -24,6 +24,7 @@ app.get("/api/status", (req, res) => {
     bot: "PARADISE BOT",
     owner: "SNR DRILL",
     status: "Online",
+    database: "Firebase Realtime Database",
     version: "2.0.0"
   });
 });
@@ -34,19 +35,6 @@ app.get("/", (req, res) => {
 });
 
 // Start server
-async function startServer() {
-  const connected = await connectDatabase();
-
-  if (!connected) {
-    console.error("Database unavailable. Pairing and account features may not work.");
-  }
-
-  app.listen(PORT, () => {
-    console.log("PARADISE BOT server started!");
-  });
-}
-
-startServer().catch(error => {
-  console.error("Server startup failed:", error.message);
-  process.exit(1);
+app.listen(PORT, () => {
+  console.log("PARADISE BOT server started!");
 });
