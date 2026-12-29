@@ -10,7 +10,7 @@
     "start": "node bot/index.js"
   },
   "dependencies": {
-    ""@whiskeysockets/baileys": "7.3.1",
+    "@whiskeysockets/baileys": "7.3.1",
     "express": "latest",
     "pino": "latest",
     "qrcode": "latest",
