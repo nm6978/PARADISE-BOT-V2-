@@ -13,6 +13,10 @@ const sessionSchema = new mongoose.Schema({
     required: true,
     unique: true
   },
+  phoneNumber: {
+  type: String,
+  required: true
+},
 
   status: {
     type: String,
