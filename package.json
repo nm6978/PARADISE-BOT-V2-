@@ -17,7 +17,7 @@
     "mongoose": "latest",
     "dotenv": "latest",
     "jsonwebtoken": "latest",
-    "bcryptjs": "latest"
+    "bcryptjs": "latest",
     "firebase-admin": "latest"
   }
 }
