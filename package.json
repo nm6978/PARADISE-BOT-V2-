@@ -18,5 +18,6 @@
     "dotenv": "latest",
     "jsonwebtoken": "latest",
     "bcryptjs": "latest"
+    "firebase-admin": "latest"
   }
 }
